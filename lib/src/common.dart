@@ -723,7 +723,8 @@ Future<void> scheduleDaily({
   for (var d = 0; d < days; d++) {
     for (var k = 0; k < minutes.length && k < slots; k++) {
       final m = minutes[k];
-      var when = DateTime(now.year, now.month, now.day, m ~/ 60, m % 60).add(Duration(days: d));
+      // Takvim günü eklenir: yaz saati geçişinde hatırlatma saati kaymaz.
+      final when = DateTime(now.year, now.month, now.day + d, m ~/ 60, m % 60);
       if (!when.isAfter(now)) continue;
       await Notify.schedule(base + d * slots + k, title, body, when);
     }

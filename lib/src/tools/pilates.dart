@@ -54,7 +54,7 @@ class _WallPilatesToolState extends State<WallPilatesTool> {
   int? get _planDay {
     final s = _start;
     if (s == null) return null;
-    return math.min(28, math.max(0, _today.difference(DateTime(s.year, s.month, s.day)).inDays));
+    return math.min(28, math.max(0, (_today.difference(DateTime(s.year, s.month, s.day)).inHours / 24).round()));
   }
 
   Future<void> _startPlan() async {

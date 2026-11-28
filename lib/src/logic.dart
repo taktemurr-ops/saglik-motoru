@@ -157,8 +157,9 @@ List<int> reminderSlots(int fromMin, int toMin, int everyMin, {int max = 24}) {
 
 /// Bir sonraki gün-içi dakikanın tarihi (şu andan sonra).
 DateTime nextAt(DateTime now, int minuteOfDay, {int addDays = 0}) {
-  var d = DateTime(now.year, now.month, now.day, minuteOfDay ~/ 60, minuteOfDay % 60).add(Duration(days: addDays));
-  if (addDays == 0 && !d.isAfter(now)) d = d.add(const Duration(days: 1));
+  final h = minuteOfDay ~/ 60, mi = minuteOfDay % 60;
+  var d = DateTime(now.year, now.month, now.day + addDays, h, mi);
+  if (addDays == 0 && !d.isAfter(now)) d = DateTime(now.year, now.month, now.day + 1, h, mi);
   return d;
 }
 
@@ -575,11 +576,12 @@ int streak(Iterable<String> isoDays, DateTime today) {
   final set = isoDays.toSet();
   String iso(DateTime d) => d.toIso8601String().substring(0, 10);
   var d = DateTime(today.year, today.month, today.day);
-  if (!set.contains(iso(d))) d = d.subtract(const Duration(days: 1));
+  // Takvim günüyle geri gidilir (yaz saati günleri 23/25 saattir).
+  if (!set.contains(iso(d))) d = DateTime(d.year, d.month, d.day - 1);
   var n = 0;
   while (set.contains(iso(d))) {
     n++;
-    d = d.subtract(const Duration(days: 1));
+    d = DateTime(d.year, d.month, d.day - 1);
   }
   return n;
 }
