@@ -313,7 +313,7 @@ class _SleepSoundToolState extends State<SleepSoundTool> {
       if (recent.isNotEmpty)
         AppPanel(
           child: Column(children: [
-            AppResult(label: L(t, 'ss_avg_per_hour'), value: avgPerHour.toStringAsFixed(1), lang: t.lang),
+            AppResult(label: L(t, 'ss_avg_per_hour'), value: avgPerHour.toStringAsFixed(1).dec, lang: t.lang),
             AppResult(label: L(t, 'ss_avg_sound'), value: clock(avgSound), lang: t.lang),
           ]),
         ),
@@ -345,7 +345,7 @@ class _SleepSoundToolState extends State<SleepSoundTool> {
         child: Column(children: [
           AppResult(label: L(t, 'ss_duration'), value: _dur(n.minutes), lang: t.lang, big: true),
           AppResult(label: L(t, 'ss_events'), value: '${n.events.length}', lang: t.lang),
-          AppResult(label: L(t, 'ss_per_hour'), value: n.perHour.toStringAsFixed(1), lang: t.lang),
+          AppResult(label: L(t, 'ss_per_hour'), value: n.perHour.toStringAsFixed(1).dec, lang: t.lang),
           AppResult(label: L(t, 'ss_sound_time'), value: clock(n.soundSeconds), lang: t.lang),
           AppResult(label: L(t, 'ss_quiet'), value: '%${(n.quietShare * 100).round()}', lang: t.lang),
         ]),

@@ -83,7 +83,7 @@ class _ChessClockToolState extends State<ChessClockTool> {
 
   String _fmt(int ms) {
     final s = (ms / 1000).ceil();
-    if (ms < 10000) return (ms / 1000).toStringAsFixed(1);
+    if (ms < 10000) return (ms / 1000).toStringAsFixed(1).dec;
     return clock(s);
   }
 
