@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../common.dart';
 import '../logic.dart';
 import '../platform/notify.dart';
+import '../fold.dart';
 
 // ---------------------------------------------------------------- uyku
 
@@ -453,10 +454,10 @@ class _DreamToolState extends State<DreamTool> {
   @override
   Widget build(BuildContext context) {
     final loc = MaterialLocalizations.of(context);
-    final q = _q.text.trim().toLowerCase();
+    final q = _q.text.trim().folded;
     final list = [
       for (final x in _e.reversed)
-        if (q.isEmpty || '${x['title']} ${x['text']}'.toLowerCase().contains(q)) x,
+        if (q.isEmpty || '${x['title']} ${x['text']}'.folded.contains(q)) x,
     ];
     if (_writing) {
       return ToolList(children: [

@@ -12,6 +12,7 @@ import '../common.dart';
 import '../data.dart';
 import '../logic.dart';
 import '../platform/notify.dart';
+import '../fold.dart';
 
 /// Ortak profil alanları (cinsiyet, yaş, boy, kilo, etkinlik).
 class Profile {
@@ -304,14 +305,14 @@ class _FoodSearchState extends State<FoodSearch> {
   @override
   Widget build(BuildContext context) {
     final t = widget.t;
-    final q = _q.text.trim().toLowerCase();
+    final q = _q.text.trim().folded;
     final foods = [
       for (final f in kFoods)
-        if (q.isEmpty || L(t, 'f_${f.key}').toLowerCase().contains(q)) f,
+        if (q.isEmpty || L(t, 'f_${f.key}').folded.contains(q)) f,
     ];
     final customs = [
       for (final c in widget.custom)
-        if (q.isEmpty || c.name.toLowerCase().contains(q)) c,
+        if (q.isEmpty || c.name.folded.contains(q)) c,
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       AppTextField(controller: _q, label: L(t, 'search_food'), onChanged: (_) => setState(() {})),

@@ -396,7 +396,7 @@ final List<AppTool> saglikTools = [
     id: 'uyg-duvar-pilatesi',
     title: kSaglikTitle['uyg-duvar-pilatesi']!,
     tagline: kSaglikTag['uyg-duvar-pilatesi']!,
-    icon: Icons.accessibility_new_rounded,
+    icon: Icons.airline_seat_legroom_extra_rounded,
     color: const Color(0xFF4DB6AC),
     category: 'move',
     disclaimer: AppDisclaimer.wellness,
