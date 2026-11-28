@@ -367,10 +367,11 @@ double routeLength(List<(double, double)> pts, {double minStep = 2}) {
 /// Tempo (dakika/km) metni; mesafe yoksa "–".
 String pace(int seconds, double meters) {
   if (meters < 10 || seconds <= 0) return '–';
-  final spk = seconds / (meters / 1000);
-  final m = spk ~/ 60, s = (spk % 60).round();
+  // Önce saniyeye yuvarlanır: 359,6 sn/km = 6:00 (5:00 değil).
+  final spk = (seconds / (meters / 1000)).round();
+  final m = spk ~/ 60, s = spk % 60;
   if (m > 59) return '–';
-  return '$m:${(s == 60 ? 0 : s).toString().padLeft(2, '0')}';
+  return '$m:${s.toString().padLeft(2, '0')}';
 }
 
 /// Noktaları [w]×[h] kutuya yerleştirir (eşit ölçek).
@@ -564,7 +565,9 @@ String emergencyNumber(String country) => switch (country) {
       'PK' => '1122',
       'IR' => '115',
       'IL' => '101',
-      'SA' || 'AE' => '997',
+      'SA' => '997',
+      // BAE: 997 itfaiyedir; genel acil (polis) 999, ambulans 998.
+      'AE' => '999',
       'EG' => '123',
       _ => '112',
     };
