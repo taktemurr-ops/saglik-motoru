@@ -6,5 +6,6 @@ class Notify {
   static Future<void> init() async {}
   static Future<bool> requestPermission() async => false;
   static Future<void> schedule(int id, String title, String body, DateTime when) async {}
+  static Future<bool> scheduleDailyAt(int id, String title, String body, int hour, int minute) async => false;
   static Future<void> cancel(int id) async {}
 }

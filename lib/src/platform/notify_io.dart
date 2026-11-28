@@ -64,6 +64,60 @@ class Notify {
     }
   }
 
+  /// Cihazın yaz saati kuralına uyan saat dilimi (tz veritabanından,
+  /// önümüzdeki 400 günün öğle saatlerindeki UTC farkları eşleşerek bulunur).
+  /// Bulunamazsa null: çağıran tek seferlik planlamaya döner.
+  static tz.Location? _local;
+  static bool _localTried = false;
+
+  static tz.Location? localZone() {
+    if (_localTried) return _local;
+    _localTried = true;
+    tzdata.initializeTimeZones();
+    final now = DateTime.now();
+    final probes = [for (var d = 0; d < 400; d++) DateTime(now.year, now.month, now.day + d, 12)];
+    final want = [for (final p in probes) p.timeZoneOffset.inMinutes];
+    for (final loc in tz.timeZoneDatabase.locations.values) {
+      var ok = true;
+      for (var i = 0; i < probes.length && ok; i++) {
+        ok = tz.TZDateTime.from(probes[i], loc).timeZoneOffset.inMinutes == want[i];
+      }
+      if (ok) return _local = loc;
+    }
+    return null;
+  }
+
+  /// Her gün [hour]:[minute]'de (yerel) tekrarlayan bildirim. Uygulama hiç
+  /// açılmasa da çalar; yaz saati geçişlerinde yerel saat korunur.
+  /// Yerel saat dilimi bulunamazsa false döner.
+  static Future<bool> scheduleDailyAt(int id, String title, String body, int hour, int minute) async {
+    await init();
+    if (!_ready) return false;
+    final loc = localZone();
+    if (loc == null) return false;
+    const details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'saglik_hatirlatma',
+        'Hatırlatmalar / Reminders',
+        importance: Importance.max,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.alarm,
+      ),
+      iOS: DarwinNotificationDetails(presentSound: true, presentAlert: true),
+    );
+    final now = tz.TZDateTime.now(loc);
+    var at = tz.TZDateTime(loc, now.year, now.month, now.day, hour, minute);
+    if (!at.isAfter(now)) at = tz.TZDateTime(loc, now.year, now.month, now.day + 1, hour, minute);
+    for (final mode in [AndroidScheduleMode.exactAllowWhileIdle, AndroidScheduleMode.inexactAllowWhileIdle]) {
+      try {
+        await _p.zonedSchedule(id, title, body, at, details,
+            androidScheduleMode: mode, matchDateTimeComponents: DateTimeComponents.time);
+        return true;
+      } catch (_) {/* sıradaki kip */}
+    }
+    return false;
+  }
+
   static Future<void> cancel(int id) async {
     try {
       await _p.cancel(id);

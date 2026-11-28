@@ -719,6 +719,13 @@ Future<void> scheduleDaily({
   for (var i = 0; i < slots * days; i++) {
     await Notify.cancel(base + i);
   }
+  // Önce her gün tekrarlayan bildirim denenir (uygulama açılmasa da sürer);
+  // olmazsa önümüzdeki [days] gün tek tek kurulur.
+  var repeating = minutes.isNotEmpty;
+  for (var k = 0; k < minutes.length && k < slots && repeating; k++) {
+    repeating = await Notify.scheduleDailyAt(base + k, title, body, minutes[k] ~/ 60, minutes[k] % 60);
+  }
+  if (repeating) return;
   final now = DateTime.now();
   for (var d = 0; d < days; d++) {
     for (var k = 0; k < minutes.length && k < slots; k++) {
