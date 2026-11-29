@@ -16,6 +16,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../common.dart';
 import '../data.dart';
 import '../logic.dart';
+import '../platform/health_steps.dart';
 
 // ------------------------------------------------------------ adım sayar
 
@@ -107,6 +108,34 @@ class _StepsToolState extends State<StepsTool> {
     }
   }
 
+  /// Açık onaydan sonra sağlık uygulamasından son 7 günü okur.
+  Future<void> _importHealth() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(L(t, 'hs_import')),
+        content: Text(L(t, 'hs_consent')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(t.core('cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.core('ok'))),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    final r = await readHealthSteps(isoDay);
+    if (!mounted) return;
+    if (r == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(L(t, 'hs_none'))));
+      return;
+    }
+    setState(() {
+      _days = mergeSteps(_days, r);
+      _today = (_days[isoDay(DateTime.now())] as num?)?.toInt() ?? _today;
+    });
+    await t.store.writeMap('days', _days);
+    if (mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(L(t, 'hs_done'))));
+  }
+
   void _saveCfg() => t.store.writeMap('cfg', {'goal': _goal, 'cm': _cm, 'kg': _kg});
 
   @override
@@ -188,6 +217,8 @@ class _StepsToolState extends State<StepsTool> {
           _saveCfg();
         }),
       ]),
+      if (healthSupported)
+        AppButton(label: L(t, 'hs_import'), icon: Icons.favorite_rounded, onPressed: _importHealth),
       AppInfoCard(L(t, 'steps_hint'), icon: Icons.info_outline_rounded),
     ]);
   }

@@ -7,5 +7,6 @@ library;
 export 'src/data.dart'
     show Food, kFoods, foodByKey, Exercise, kExercises, Routine, kWorkouts, kStretches, kYoga, kWallPilates, kWallPilatesPlan, wallPilatesDay, wallPilatesScale;
 export 'src/logic.dart';
+export 'src/platform/health_steps.dart' show mergeSteps;
 export 'src/registry.dart';
 export 'src/sleep_sound.dart';
