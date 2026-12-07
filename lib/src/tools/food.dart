@@ -658,7 +658,6 @@ class FastingTool extends StatefulWidget {
 class _FastingToolState extends State<FastingTool> {
   int _plan = 14;
   DateTime? _start;
-  List<Map<String, Object?>> _history = [];
   Timer? _tick;
 
   ToolContext get t => widget.t;
@@ -677,7 +676,6 @@ class _FastingToolState extends State<FastingTool> {
     _plan = ((m['plan'] as num?)?.toInt() ?? 14).clamp(kFastPlans.first, kMaxFastHours);
     final s = (m['start'] as num?)?.toInt();
     _start = s == null ? null : DateTime.fromMillisecondsSinceEpoch(s);
-    _history = await t.store.readList('history');
     if (mounted) setState(() {});
   }
 
@@ -692,18 +690,9 @@ class _FastingToolState extends State<FastingTool> {
   }
 
   Future<void> _end() async {
-    final s = _start;
-    if (s == null) return;
-    final mins = DateTime.now().difference(s).inMinutes;
-    setState(() {
-      _history = <Map<String, Object?>>[
-        {'start': s.millisecondsSinceEpoch, 'min': mins, 'plan': _plan},
-        ..._history,
-      ].take(60).toList();
-      _start = null;
-    });
+    if (_start == null) return;
+    setState(() => _start = null);
     await Notify.cancel(33000);
-    await t.store.writeList('history', _history);
     await _saveState();
   }
 
@@ -783,20 +772,6 @@ class _FastingToolState extends State<FastingTool> {
         if (now.difference(s).inHours >= _plan + 2) WarnCard(L(t, 'fast_long')),
         Center(child: AppButton(label: L(t, 'end_fast'), icon: Icons.restaurant_rounded, onPressed: _end)),
       ],
-      if (_history.isNotEmpty)
-        Section(L(t, 'history'), icon: Icons.history_rounded, children: [
-          for (final h in _history.take(10))
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                ((h['min'] as num?) ?? 0) >= ((h['plan'] as num?) ?? 0) * 60 ? Icons.check_circle_rounded : Icons.timelapse_rounded,
-              ),
-              title: Text(MaterialLocalizations.of(context)
-                  .formatMediumDate(DateTime.fromMillisecondsSinceEpoch(((h['start'] as num?) ?? 0).toInt()))),
-              trailing: Text(clock((((h['min'] as num?) ?? 0) * 60).toInt(), hours: true)),
-            ),
-        ]),
       WarnCard(L(t, 'fasting_warn')),
       edHelp(t),
     ]);

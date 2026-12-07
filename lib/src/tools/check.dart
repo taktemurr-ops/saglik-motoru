@@ -923,19 +923,10 @@ class _PulseToolState extends State<PulseTool> {
   bool _finger = false;
   double? _bpm;
   bool _failed = false;
-  List<Map<String, Object?>> _hist = [];
   int _startMs = 0;
   Timer? _tick;
 
   ToolContext get t => widget.t;
-
-  @override
-  void initState() {
-    super.initState();
-    t.store.readList('history').then((h) {
-      if (mounted) setState(() => _hist = h);
-    });
-  }
 
   Future<void> _begin(CameraController c) async {
     _cam = c;
@@ -980,13 +971,6 @@ class _PulseToolState extends State<PulseTool> {
     final fps = secs <= 0 ? 0.0 : (_ts.length - 1) / secs;
     final bpm = estimateBpm(List<double>.of(_sig), fps);
     await _stopCam();
-    if (bpm != null) {
-      _hist = <Map<String, Object?>>[
-        {'at': DateTime.now().millisecondsSinceEpoch, 'bpm': bpm.round()},
-        ..._hist,
-      ].take(50).toList();
-      await t.store.writeList('history', _hist);
-    }
     if (mounted) {
       setState(() {
         _measuring = false;
@@ -1018,7 +1002,6 @@ class _PulseToolState extends State<PulseTool> {
   @override
   Widget build(BuildContext context) {
     if (kIsWeb) return ToolList(children: [notAvailable(t), WarnCard(L(t, 'pulse_note'))]);
-    final loc = MaterialLocalizations.of(context);
     if (_measuring) {
       final el = (DateTime.now().millisecondsSinceEpoch - _startMs) / 1000;
       final shown = _sig.length > 150 ? _sig.sublist(_sig.length - 150) : _sig;
@@ -1061,16 +1044,6 @@ class _PulseToolState extends State<PulseTool> {
           }),
         ),
       ),
-      if (_hist.isNotEmpty)
-        Section(L(t, 'history'), icon: Icons.history_rounded, children: [
-          for (final h in _hist.take(10))
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(loc.formatMediumDate(DateTime.fromMillisecondsSinceEpoch(((h['at'] as num?) ?? 0).toInt()))),
-              trailing: Text('${h['bpm']} ${L(t, 'bpm')}'),
-            ),
-        ]),
       WarnCard(L(t, 'pulse_note')),
     ]);
   }
