@@ -106,9 +106,9 @@ class _ChessClockToolState extends State<ChessClockTool> {
           ]),
         ]),
         Section(L(t, 'settings'), icon: Icons.tune_rounded, children: [
-          SliderRow(label: L(t, 'minutes'), value: _base.toDouble(), min: 1, max: 90, divisions: 89,
+          SliderRow(label: Lcap(t, 'minutes'), value: _base.toDouble(), min: 1, max: 90, divisions: 89,
               text: (v) => '${v.round()}', onChanged: (v) => setState(() => _base = v.round())),
-          SliderRow(label: L(t, 'seconds'), value: _inc.toDouble(), min: 0, max: 60, divisions: 60,
+          SliderRow(label: Lcap(t, 'seconds'), value: _inc.toDouble(), min: 0, max: 60, divisions: 60,
               text: (v) => '+${v.round()}', onChanged: (v) => setState(() => _inc = v.round())),
           Choice<bool>(values: const [false, true], labels: [L(t, 'increment'), L(t, 'delay')], selected: _delay,
               onChanged: (v) => setState(() => _delay = v)),
